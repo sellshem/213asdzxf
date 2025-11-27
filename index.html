@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vet Clinic — Клиент</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom, #0a0f2a, #1a1f4d);
+    color: #f0f4ff;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+  }
+
+  h1 {
+    text-align: center;
+    color: #ffc857;
+    margin-bottom: 40px;
+  }
+
+  h2 {
+    color: #a2b0ff;
+    margin-bottom: 15px;
+  }
+
+  /* Секции с фоном */
+  .section {
+    position: relative;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 30px;
+    overflow: hidden;
+    background: rgba(0,0,0,0.4);
+  }
+
+  /* Фоновые изображения */
+  .section.dogs {
+    background-image: url('https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=800&q=80');
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+  }
+
+  .section.vets {
+    background-image: url('https://images.unsplash.com/photo-1588776814546-4e5e4f8ed61a?auto=format&fit=crop&w=800&q=80');
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+  }
+
+  .section.treatment {
+    background: rgba(87,119,255,0.3);
+    color: #fff;
+  }
+
+  /* Полупрозрачная подложка для контента */
+  .section .content {
+    background: rgba(0,0,0,0.6);
+    padding: 15px;
+    border-radius: 10px;
+  }
+
+  input, select, button {
+    margin: 5px 0;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    font-size: 1em;
+  }
+
+  input, select {
+    width: 100%;
+    max-width: 250px;
+  }
+
+  button {
+    background-color: #ffc857;
+    color: #0a0f2a;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  button:hover {
+    background-color: #ffb347;
+  }
+
+  #output, #vetOutput, #treatmentOutput {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    min-height: 50px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🐶 Vet Clinic — Клиент</h1>
+
+<div class="section dogs">
+  <div class="content">
+    <h2>Список собак</h2>
+    <button onclick="showAllDogs()">Показать всех</button>
+    <div id="output">Список пуст</div>
+
+    <h3>Добавить собаку</h3>
+    <input type="number" id="dogId" placeholder="ID">
+    <input type="text" id="dogName" placeholder="Имя">
+    <input type="number" id="dogAge" placeholder="Возраст">
+    <button onclick="addDog()">Добавить</button>
+  </div>
+</div>
+
+<div class="section vets">
+  <div class="content">
+    <h2>Список врачей</h2>
+    <button onclick="showAllVets()">Показать всех</button>
+    <div id="vetOutput">Список врачей пуст</div>
+
+    <h3>Добавить врача</h3>
+    <input type="number" id="vetId" placeholder="ID">
+    <input type="text" id="vetName" placeholder="Имя">
+    <input type="text" id="vetSpec" placeholder="Специализация">
+    <button onclick="addVet()">Добавить врача</button>
+  </div>
+</div>
+
+<div class="section treatment">
+  <div class="content">
+    <h2>Выбор питомца для лечения</h2>
+    <select id="dogSelect"><option value="">-- выберите собаку --</option></select><br>
+    <select id="vetSelect"><option value="">-- выберите врача --</option></select><br>
+    <button onclick="treatPet()">Вылечить</button>
+    <div id="treatmentOutput"></div>
+  </div>
+</div>
+
+<script>
+const dogs = {};
+const vets = {};
+
+// Собаки
+function showAllDogs() {
+  const output = document.getElementById('output');
+  const dogSelect = document.getElementById('dogSelect');
+  dogSelect.innerHTML = '<option value="">-- выберите собаку --</option>';
+
+  if(Object.keys(dogs).length === 0) {
+    output.textContent = 'Список пуст';
+    return;
+  }
+
+  let html = '<ul>';
+  for(const id in dogs) {
+    const dog = dogs[id];
+    html += `<li><strong>ID:</strong> ${id}, <strong>Имя:</strong> ${dog.name}, <strong>Возраст:</strong> ${dog.age}</li>`;
+    dogSelect.innerHTML += `<option value="${id}">${dog.name} (ID: ${id})</option>`;
+  }
+  html += '</ul>';
+  output.innerHTML = html;
+}
+
+function addDog() {
+  const id = document.getElementById('dogId').value;
+  const name = document.getElementById('dogName').value;
+  const age = document.getElementById('dogAge').value;
+
+  if(!id || !name || !age) { alert('Заполните все поля!'); return; }
+
+  dogs[id] = { name, age: Number(age) };
+  showAllDogs();
+}
+
+// Врачи
+function showAllVets() {
+  const output = document.getElementById('vetOutput');
+  const vetSelect = document.getElementById('vetSelect');
+  vetSelect.innerHTML = '<option value="">-- выберите врача --</option>';
+
+  if(Object.keys(vets).length === 0) {
+    output.textContent = 'Список врачей пуст';
+    return;
+  }
+
+  let html = '<ul>';
+  for(const id in vets) {
+    const vet = vets[id];
+    html += `<li><strong>ID:</strong> ${id}, <strong>Имя:</strong> ${vet.name}, <strong>Специализация:</strong> ${vet.spec}</li>`;
+    vetSelect.innerHTML += `<option value="${id}">${vet.name} (${vet.spec})</option>`;
+  }
+  html += '</ul>';
+  output.innerHTML = html;
+}
+
+function addVet() {
+  const id = document.getElementById('vetId').value;
+  const name = document.getElementById('vetName').value;
+  const spec = document.getElementById('vetSpec').value;
+
+  if(!id || !name || !spec) { alert('Заполните все поля!'); return; }
+
+  vets[id] = { name, spec };
+  showAllVets();
+}
+
+// Лечение
+function treatPet() {
+  const dogId = document.getElementById('dogSelect').value;
+  const vetId = document.getElementById('vetSelect').value;
+  const output = document.getElementById('treatmentOutput');
+
+  if(!dogId || !vetId) { alert('Выберите собаку и врача'); return; }
+
+  const dog = dogs[dogId];
+  const vet = vets[vetId];
+  output.textContent = `Собака ${dog.name} вылечена врачом ${vet.name} (${vet.spec})! 🩺`;
+}
+</script>
+
+</body>
+</html>
